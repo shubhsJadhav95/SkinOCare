@@ -9,12 +9,13 @@
     "test": "jest",
     "vercel-build": "npm run build",
     "prod": "NODE_ENV=prod nodemon ./index.js --exec babel-node -e js",
-    "start": "NODE_ENV=prod babel-node index.js"
+    "start": "cross-env NODE_ENV=prod babel-node index.js"
   },
   "author": "",
   "license": "ISC",
   "devDependencies": {
     "@types/node": "^22.13.9",
+    "cross-env": "^10.1.0",
     "jest": "^29.7.0"
   },
   "dependencies": {

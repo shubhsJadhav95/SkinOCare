@@ -8,7 +8,6 @@ import { Button } from "../components/ui/button";
 import {
   Camera,
   Upload,
-  ArrowLeft,
   X,
   Image as ImageIcon,
   Loader2,
@@ -81,13 +80,22 @@ function AnalysisPage() {
     });
   }, []);
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+  const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
     onDrop,
     accept: {
       "image/jpeg": [],
       "image/png": [],
     },
   });
+
+  // Hidden file input fallback (some environments have trouble with dropzone.open())
+  const fileInputRef = React.useRef<HTMLInputElement | null>(null);
+  const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files) return;
+    const fileArray = Array.from(files);
+    onDrop(fileArray);
+  };
 
   const captureImage = useCallback(() => {
     if (webcamRef.current) {
@@ -397,7 +405,7 @@ function AnalysisPage() {
             {images.length === 0 ? (
               <>
                 <div className="flex space-x-4 mb-6">
-                  <Button variant={activeTab === "upload" ? "primary" : "outline"} onClick={() => setActiveTab("upload")} className="flex-1">
+                  <Button variant={activeTab === "upload" ? "primary" : "outline"} onClick={() => { setActiveTab("upload"); fileInputRef.current?.click(); if (!fileInputRef.current && open) open(); }} className="flex-1">
                     <Upload className="mr-2 h-5 w-5" />
                     Upload Image
                   </Button>
@@ -417,6 +425,15 @@ function AnalysisPage() {
                         }`}
                       >
                         <input {...getInputProps()} />
+                            {/* hidden fallback input for environments where dropzone.open isn't available */}
+                            <input
+                              ref={fileInputRef}
+                              type="file"
+                              multiple
+                              accept="image/jpeg,image/png"
+                              onChange={handleFileInputChange}
+                              className="hidden"
+                            />
                         <ImageIcon className="mx-auto h-16 w-16 text-gray-400 mb-6" />
                         <p className="text-lg text-gray-600">Drag and drop your images here, or click to select</p>
                         <p className="text-sm text-gray-500 mt-3">Supported formats: JPEG, PNG</p>
